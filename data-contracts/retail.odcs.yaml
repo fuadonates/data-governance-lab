@@ -1,0 +1,108 @@
+version: 1.0.0
+kind: DataContract
+apiVersion: v3.1.0
+id: retail-core
+name: Retail core (customers, orders, products)
+servers:
+- server: local
+  type: postgres
+  database: retaildb
+  host: localhost
+  port: 5434
+  schema: retail
+description:
+  purpose: 'Contrato de datos del dominio retail. Define el esquema esperado y reglas
+    de calidad. A proposito, algunas reglas fallan contra los datos de muestra (emails
+    nulos, precio negativo) para demostrar que el contrato detecta datos que violan
+    lo acordado.
+
+    '
+schema:
+- name: customers
+  physicalType: table
+  description: Clientes del retail
+  properties:
+  - name: customer_id
+    physicalType: integer
+    primaryKey: true
+    logicalType: integer
+    required: true
+  - name: full_name
+    physicalType: string
+    logicalType: string
+    required: true
+  - name: email
+    physicalType: string
+    customProperties:
+    - property: pii
+      value: 'True'
+    logicalType: string
+    required: true
+  - name: phone
+    physicalType: string
+    customProperties:
+    - property: pii
+      value: 'True'
+    logicalType: string
+  - name: country
+    physicalType: string
+    logicalType: string
+  - name: created_at
+    physicalType: timestamp
+    logicalType: timestamp
+  quality:
+  - description: No debe haber emails nulos
+    type: sql
+    mustBe: 0
+    query: SELECT COUNT(*) FROM retail.customers WHERE email IS NULL
+- name: orders
+  physicalType: table
+  description: Ordenes de compra
+  properties:
+  - name: order_id
+    physicalType: integer
+    primaryKey: true
+    logicalType: integer
+    required: true
+  - name: customer_id
+    physicalType: integer
+    logicalType: integer
+    required: true
+  - name: order_date
+    physicalType: date
+    logicalType: date
+    required: true
+  - name: status
+    physicalType: string
+    logicalType: string
+- name: products
+  physicalType: table
+  description: Catalogo de productos
+  properties:
+  - name: product_id
+    physicalType: integer
+    primaryKey: true
+    logicalType: integer
+    required: true
+  - name: sku
+    physicalType: string
+    logicalType: string
+    required: true
+    unique: true
+  - name: name
+    physicalType: string
+    logicalType: string
+    required: true
+  - name: category
+    physicalType: string
+    logicalType: string
+  - name: unit_price
+    physicalType: number
+    logicalType: number
+  quality:
+  - description: El precio unitario no puede ser negativo
+    type: sql
+    mustBe: 0
+    query: SELECT COUNT(*) FROM retail.products WHERE unit_price < 0
+team:
+  name: data-governance-lab

@@ -1,0 +1,90 @@
+dataContractSpecification: 1.1.0
+id: retail-core
+info:
+  title: Retail core (customers, orders, products)
+  version: 1.0.0
+  description: >
+    Contrato de datos del dominio retail. Define el esquema esperado y reglas
+    de calidad. A proposito, algunas reglas fallan contra los datos de muestra
+    (emails nulos, precio negativo) para demostrar que el contrato detecta
+    datos que violan lo acordado.
+  owner: data-governance-lab
+
+servers:
+  local:
+    type: postgres
+    host: localhost
+    port: 5434
+    database: retaildb
+    schema: retail
+
+models:
+  customers:
+    type: table
+    description: Clientes del retail
+    fields:
+      customer_id:
+        type: integer
+        primaryKey: true
+        required: true
+      full_name:
+        type: string
+        required: true
+      email:
+        type: string
+        required: true          # el seed tiene 2 emails nulos -> este check falla
+        pii: true
+      phone:
+        type: string
+        pii: true
+      country:
+        type: string
+      created_at:
+        type: timestamp
+    quality:
+      - type: sql
+        description: No debe haber emails nulos
+        query: SELECT COUNT(*) FROM retail.customers WHERE email IS NULL
+        mustBe: 0
+
+  orders:
+    type: table
+    description: Ordenes de compra
+    fields:
+      order_id:
+        type: integer
+        primaryKey: true
+        required: true
+      customer_id:
+        type: integer
+        required: true
+      order_date:
+        type: date
+        required: true
+      status:
+        type: string
+
+  products:
+    type: table
+    description: Catalogo de productos
+    fields:
+      product_id:
+        type: integer
+        primaryKey: true
+        required: true
+      sku:
+        type: string
+        required: true
+        unique: true
+      name:
+        type: string
+        required: true
+      category:
+        type: string
+      unit_price:
+        type: number
+    quality:
+      - type: sql
+        description: El precio unitario no puede ser negativo
+        query: SELECT COUNT(*) FROM retail.products WHERE unit_price < 0
+        mustBe: 0
