@@ -42,6 +42,20 @@ docker compose logs -f openmetadata-server   # esperar "Started @..."
 
 ## Conectar la fuente de datos en OpenMetadata
 
+### Opcion A (rapida): script de ingesta
+
+Deja el catalogo poblado (metadata + perfilado + PII) sin tocar la UI:
+
+```bash
+./openmetadata/ingestion/run-ingestion.sh
+```
+
+Corre 3 fases contra la fuente `retail_sample`: `metadata` (catalogo),
+`profile` (calidad por columna) y `classify` (datos de muestra + deteccion de
+PII). Los YAML viven en `openmetadata/ingestion/`.
+
+### Opcion B (manual, para aprender la UI)
+
 En la UI: **Settings -> Services -> Databases -> Add New Service -> Postgres**,
 y usar estos datos (la ingesta corre dentro de la red Docker, por eso el host
 es el nombre del servicio, no `localhost`):

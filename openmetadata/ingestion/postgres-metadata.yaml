@@ -1,0 +1,30 @@
+# Ingesta de METADATA de la fuente Postgres "retail" hacia OpenMetadata.
+# El token se inyecta en tiempo de ejecucion (run-ingestion.sh reemplaza __OM_JWT__).
+source:
+  type: postgres
+  serviceName: retail_sample
+  serviceConnection:
+    config:
+      type: Postgres
+      username: retail
+      authType:
+        password: retail
+      hostPort: sample-postgres:5432
+      database: retaildb
+  sourceConfig:
+    config:
+      type: DatabaseMetadata
+      schemaFilterPattern:
+        includes:
+          - "^retail$"
+          - "^analytics$"
+sink:
+  type: metadata-rest
+  config: {}
+workflowConfig:
+  loggerLevel: INFO
+  openMetadataServerConfig:
+    hostPort: http://openmetadata-server:8585/api
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: "__OM_JWT__"

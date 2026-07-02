@@ -1,0 +1,33 @@
+# Perfilado (data quality basico) de la fuente Postgres "retail".
+# Calcula metricas por columna: nulos, distintos, min/max, etc.
+source:
+  type: postgres
+  serviceName: retail_sample
+  serviceConnection:
+    config:
+      type: Postgres
+      username: retail
+      authType:
+        password: retail
+      hostPort: sample-postgres:5432
+      database: retaildb
+  sourceConfig:
+    config:
+      type: Profiler
+      schemaFilterPattern:
+        includes:
+          - "^retail$"
+          - "^analytics$"
+processor:
+  type: orm-profiler
+  config: {}
+sink:
+  type: metadata-rest
+  config: {}
+workflowConfig:
+  loggerLevel: INFO
+  openMetadataServerConfig:
+    hostPort: http://openmetadata-server:8585/api
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: "__OM_JWT__"
