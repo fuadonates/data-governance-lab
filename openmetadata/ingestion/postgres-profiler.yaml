@@ -15,9 +15,10 @@ source:
     config:
       type: Profiler
       schemaFilterPattern:
-        includes:
-          - "^retail$"
-          - "^analytics$"
+        excludes:
+          - "^information_schema$"
+          - "^pg_.*"
+          - "^public$"
 processor:
   type: orm-profiler
   config: {}

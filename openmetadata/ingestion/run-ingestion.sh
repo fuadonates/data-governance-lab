@@ -26,6 +26,7 @@ run_wf() {
   local cmd="$1" file="$2"
   local tmp; tmp=$(mktemp)
   sed "s|__OM_JWT__|$TOKEN|" "$DIR/$file" > "$tmp"
+  chmod 644 "$tmp"   # el comando corre como 'airflow' dentro del contenedor
   docker cp "$tmp" "$CONTAINER:/tmp/$file" >/dev/null
   rm -f "$tmp"
   echo ">> Corriendo '$cmd' ($file) ..."

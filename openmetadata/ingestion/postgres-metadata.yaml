@@ -14,10 +14,12 @@ source:
   sourceConfig:
     config:
       type: DatabaseMetadata
+      includeStoredProcedures: true
       schemaFilterPattern:
-        includes:
-          - "^retail$"
-          - "^analytics$"
+        excludes:
+          - "^information_schema$"
+          - "^pg_.*"
+          - "^public$"
 sink:
   type: metadata-rest
   config: {}
