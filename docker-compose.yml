@@ -1,0 +1,41 @@
+# Compose raiz del laboratorio de data governance.
+#
+# Usa `include:` para traer el Compose OFICIAL de OpenMetadata 1.13.1 sin
+# modificarlo, y anade una fuente de datos nueva (Postgres "retail") en la
+# MISMA red (app_net). Asi la ingesta de OpenMetadata alcanza al Postgres por
+# nombre de servicio: host = sample-postgres, port = 5432.
+#
+# Levantar todo:      docker compose up -d
+# Ver logs OM:        docker compose logs -f openmetadata-server
+# Bajar todo:         docker compose down
+# Bajar + borrar datos: docker compose down -v
+
+name: data-governance-lab
+
+include:
+  - openmetadata/docker-compose.yml
+
+services:
+  sample-postgres:
+    image: postgres:16
+    container_name: sample_source_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: retail
+      POSTGRES_PASSWORD: retail
+      POSTGRES_DB: retaildb
+    ports:
+      - "5434:5432"          # acceso desde el host (WSL) con cualquier cliente
+    volumes:
+      - ./sample-source/init:/docker-entrypoint-initdb.d:ro
+      - sample-pg-data:/var/lib/postgresql/data
+    networks:
+      - app_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U retail -d retaildb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  sample-pg-data:

@@ -1,0 +1,14 @@
+# Datos locales / volumenes
+*.log
+.env
+.env.local
+
+# Artefactos de herramientas
+.soda/
+.datacontract/
+great_expectations/uncommitted/
+
+# SO / editor
+.DS_Store
+.idea/
+.vscode/

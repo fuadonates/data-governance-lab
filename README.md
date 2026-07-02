@@ -1,0 +1,89 @@
+# data-governance-lab
+
+Laboratorio local de **data governance** con herramientas open source, como
+alternativa gratuita a Collibra. Cubre los cuatro pilares:
+
+| Pilar | Herramienta elegida | Estado |
+|---|---|---|
+| Catalogo + Governance + Linaje | **OpenMetadata** 1.13.1 | Montado (este repo) |
+| Data quality | OpenMetadata (perfilado) + **Soda Core** | Pendiente |
+| Data contracts | **datacontract-cli** (formato ODCS) | Pendiente |
+| Linaje de pipelines (opcional) | OpenLineage + Marquez | Pendiente |
+
+## Que hay montado
+
+- **OpenMetadata** via su Compose oficial (sin modificar), en `openmetadata/`.
+- **Fuente de datos nueva**: un Postgres `retail` con datos de muestra que
+  incluye PII (email, telefono) y **problemas de calidad intencionales**
+  (emails nulos/duplicados, precio negativo, `status` sin normalizar, montos
+  nulos) para tener algo real que catalogar, clasificar y auditar.
+
+## Requisitos
+
+- Docker con **>= 6 GiB de RAM y 4 vCPU** disponibles (lo pide OpenMetadata).
+- Puertos libres en el host: `8585` (UI OM), `8586`, `5434` (Postgres muestra).
+
+## Levantar el stack
+
+```bash
+cd ~/Documents/data-governance-lab
+docker compose up -d
+```
+
+La primera vez descarga varias imagenes (unos GB) y OpenMetadata tarda unos
+minutos en migrar la base y quedar `healthy`. Seguir el arranque:
+
+```bash
+docker compose logs -f openmetadata-server   # esperar "Started @..."
+```
+
+- **UI OpenMetadata:** http://localhost:8585
+- **Login por defecto:** `admin@open-metadata.org` / `admin`
+
+## Conectar la fuente de datos en OpenMetadata
+
+En la UI: **Settings -> Services -> Databases -> Add New Service -> Postgres**,
+y usar estos datos (la ingesta corre dentro de la red Docker, por eso el host
+es el nombre del servicio, no `localhost`):
+
+| Campo | Valor |
+|---|---|
+| Host and Port | `sample-postgres:5432` |
+| Username | `retail` |
+| Password | `retail` |
+| Database | `retaildb` |
+
+Luego agregar y correr los pipelines de **Metadata**, **Profiler** (calidad) y
+**Lineage**. El linaje deberia dibujar `analytics.customer_ltv` a partir de
+`retail.customers`, `retail.orders` y `retail.payments`.
+
+### Acceso directo al Postgres (desde WSL)
+
+```bash
+# puerto 5434 en el host -> 5432 en el contenedor
+psql "postgresql://retail:retail@localhost:5434/retaildb"
+```
+
+## Datos de muestra
+
+Esquemas:
+
+- `retail`  -> `customers`, `products`, `orders`, `order_items`, `payments`
+- `analytics` -> vistas `customer_ltv`, `orders_without_payment` (derivadas, para linaje)
+
+Los scripts de inicializacion viven en `sample-source/init/` y se ejecutan en
+orden al crear el contenedor por primera vez.
+
+## Parar / limpiar
+
+```bash
+docker compose down       # detiene, conserva datos
+docker compose down -v    # detiene y BORRA volumenes (empezar de cero)
+```
+
+## Roadmap
+
+1. [x] OpenMetadata + fuente de datos nueva.
+2. [ ] Data contracts con `datacontract-cli` (ODCS) sobre el esquema `retail`.
+3. [ ] Checks de calidad con Soda Core en `sample-source/quality/`.
+4. [ ] (Opcional) Linaje de pipelines con OpenLineage/Marquez.
