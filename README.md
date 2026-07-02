@@ -15,6 +15,22 @@ alternativa gratuita a Collibra. Cubre los cuatro pilares:
 funciones/procedimientos y una tabla particionada. Registrados como **Domains**
 en OpenMetadata (ver `openmetadata/governance/setup-domains.py`).
 
+## Arquitectura
+
+![Arquitectura del laboratorio](openmetadata/docs/architecture.png)
+
+## Documentacion
+
+Documentos generados en [`openmetadata/docs/`](openmetadata/docs/) (reproducibles
+con los scripts en `openmetadata/docs/_gen/`):
+
+| Documento | Formato | Enlace |
+|---|---|---|
+| Resumen ejecutivo | PDF | [executive-summary.pdf](openmetadata/docs/executive-summary.pdf) |
+| Documentacion tecnica | PDF | [technical-documentation.pdf](openmetadata/docs/technical-documentation.pdf) |
+| Presentacion (ejecutivo + tecnico + arquitectura) | PPTX | [data-governance-lab.pptx](openmetadata/docs/data-governance-lab.pptx) |
+| Diagrama de arquitectura | PNG | [architecture.png](openmetadata/docs/architecture.png) |
+
 ## Que hay montado
 
 - **OpenMetadata** via su Compose oficial (sin modificar), en `openmetadata/`.
