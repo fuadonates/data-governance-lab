@@ -5,10 +5,15 @@ alternativa gratuita a Collibra. Cubre los cuatro pilares:
 
 | Pilar | Herramienta elegida | Estado |
 |---|---|---|
-| Catalogo + Governance + Linaje | **OpenMetadata** 1.13.1 | Montado (este repo) |
-| Data quality | OpenMetadata (perfilado) + **Soda Core** | Pendiente |
-| Data contracts | **datacontract-cli** (formato ODCS) | Pendiente |
+| Catalogo + Governance + Linaje | **OpenMetadata** 1.13.1 + Domains | Listo |
+| Data quality | OpenMetadata (perfilado) + contratos | Listo (base) / Soda pendiente |
+| Data contracts | **datacontract-cli** (Data Contract Spec + ODCS) | Listo (`data-contracts/`) |
 | Linaje de pipelines (opcional) | OpenLineage + Marquez | Pendiente |
+
+**7 dominios** (esquemas) catalogados: `retail`, `hr`, `finance`, `marketing`,
+`inventory`, `staging`, `analytics` — ~46k filas, con enums, materialized views,
+funciones/procedimientos y una tabla particionada. Registrados como **Domains**
+en OpenMetadata (ver `openmetadata/governance/setup-domains.py`).
 
 ## Que hay montado
 
@@ -98,6 +103,8 @@ docker compose down -v    # detiene y BORRA volumenes (empezar de cero)
 ## Roadmap
 
 1. [x] OpenMetadata + fuente de datos nueva.
-2. [ ] Data contracts con `datacontract-cli` (ODCS) sobre el esquema `retail`.
-3. [ ] Checks de calidad con Soda Core en `sample-source/quality/`.
-4. [ ] (Opcional) Linaje de pipelines con OpenLineage/Marquez.
+2. [x] Dataset ampliado a 7 dominios + Domains en OpenMetadata.
+3. [x] Data contracts con `datacontract-cli` (Data Contract Spec + ODCS) sobre `retail`.
+4. [ ] Checks de calidad con Soda Core en `sample-source/quality/`.
+5. [ ] Extender contratos a mas dominios (hr, finance) y publicarlos en OpenMetadata.
+6. [ ] (Opcional) Linaje de pipelines con OpenLineage/Marquez.
