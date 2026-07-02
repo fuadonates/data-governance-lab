@@ -67,5 +67,6 @@ INSERT INTO retail.payments (order_id, amount, method, paid_at) VALUES
  (3, 649990.00, 'transfer',    '2026-05-05 09:00:00+00'),
  (5, 179980.00, 'credit_card', '2026-05-10 18:20:00+00'),
  (7,  NULL,     'credit_card', '2026-05-12 08:15:00+00'),  -- amount nulo (mal dato)
- (8, 89990.00,  'transfer',    '2026-05-15 15:45:00+00'),
- (11,15990.00,  'debit_card',  '2026-05-20 11:11:00+00');
+ (8, 89990.00,  'transfer',    '2026-05-15 15:45:00+00');
+-- Ordenes 4, 6, 9 y 10 quedan a proposito SIN pago (alimentan la vista
+-- analytics.orders_without_payment).

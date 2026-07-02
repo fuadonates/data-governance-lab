@@ -1,4 +1,5 @@
 # Datos locales / volumenes
+openmetadata/docker-volume/
 *.log
 .env
 .env.local
